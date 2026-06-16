@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>이갈이 측정 앱</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        .upload-box { border: 2px dashed #3498db; padding: 20px; text-align: center; border-radius: 10px; margin-bottom: 20px; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        #resultArea { margin-top: 15px; font-weight: bold; color: #e74c3c; text-align: center; }
+        .record-list { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+        li { margin-bottom: 10px; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🦷 이갈이 측정기</h1>
+    
+    <div class="upload-box">
+        <p>수면 중 녹음한 오디오 파일을 올려주세요!</p>
+        <input type="file" id="audioFile" accept="audio/*">
+        <button onclick="uploadAudio()">분석 시작하기</button>
+    </div>
+    
+    <div id="resultArea"></div>
+
+    <div class="record-list">
+        <h3>📊 나의 이갈이 기록</h3>
+        <button onclick="loadRecords()" style="background-color: #2ecc71;">기록 불러오기</button>
+        <ul id="recordsList">
+            </ul>
+    </div>
+</div>
+
+<script>
+    // [1] 파일 업로드 (POST 요청)
+    async function uploadAudio() {
+        const fileInput = document.getElementById('audioFile');
+        const resultArea = document.getElementById('resultArea');
+        
+        if (fileInput.files.length === 0) {
+            alert("파일을 먼저 선택해 주세요!");
+            return;
+        }
+
+        const file = fileInput.files[0];
+        
+        // 택배 상자(FormData)를 만들어서 파일을 담습니다.
+        const formData = new FormData();
+        formData.append("file", file);
+
+        resultArea.innerText = "서버에서 AI 분석 및 용량 계산 중입니다... ⏳";
+
+        try {
+            // 백엔드 서버로 택배를 보냅니다! (POST)
+            const response = await fetch("http://127.0.0.1:8000/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+            
+            // 결과를 화면에 띄웁니다!
+            resultArea.innerText = `분석 완료! (크기: ${data.file_size_mb}MB) | 이갈이가 ${data.bruxism_count}회 감지됨. 🚨`;
+            
+            // 기록이 추가되었으니 목록을 다시 불러옵니다.
+            loadRecords(); 
+            
+        } catch (error) {
+            resultArea.innerText = "서버 전송에 실패했습니다. 다시 시도해 주세요.";
+        }
+    }
+
+    // [2] 기록 불러오기 (GET 요청)
+    async function loadRecords() {
+        const listElement = document.getElementById('recordsList');
+        listElement.innerHTML = "기록을 가져오는 중... ⏳";
+
+        try {
+            // 백엔드 서버에 장부를 보여달라고 요청합니다! (GET)
+            const response = await fetch("http://127.0.0.1:8000/records");
+            const data = await response.json();
+            listElement.innerHTML = ""; // 기존 목록 싹 지우기
+            
+            // 데이터베이스에서 가져온 기록을 하나씩 목록(li)으로 만듭니다.
+            data.records.forEach(record => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    [${record.upload_time}] 파일명: ${record.filename} (${record.file_size_mb}MB) / 이갈이: ${record.bruxism_count}회
+                    <button onclick="deleteRecord(${record.id})" style="background-color: #e74c3c; padding: 2px 8px; margin-left: 10px; width: auto; margin-top: 0;">삭제</button>
+                `;
+                listElement.appendChild(li);
+            });
+        } catch (error) {
+            listElement.innerHTML = "기록을 불러오지 못했습니다.";
+        }
+    }
+
+    // [3] 기록 삭제하기 (DELETE 요청)
+    async function deleteRecord(id) {
+        if (!confirm("정말 이 기록을 삭제하시겠습니까? 🗑️")) return;
+
+        try {
+            // 백엔드 서버에 이 기록을 지워달라고 요청합니다! (DELETE)
+            const response = await fetch(`http://127.0.0.1:8000/records/${id}`, {
+                method: "DELETE"
+            });
+            const data = await response.json();  
+
+            alert(data.message); // 서버에서 온 응답 메시지 보여주기
+            loadRecords(); // 삭제 후 목록 다시 불러오기
+            
+        } catch (error) {
+            alert("기록 삭제에 실패했습니다. 다시 시도해 주세요.");
+        }
+    }
+</script>
+
+</body>
+</html>
