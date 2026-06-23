@@ -1,0 +1,90 @@
+/* 기본 디자인 리셋 및 폰트 */
+body { 
+    margin: 0; 
+    font-family: 'Apple SD Gothic Neo', sans-serif; 
+    background-color: #1a1a2e; /* 다크 모드 배경! */
+    color: white; 
+}
+
+#app { padding: 20px; padding-bottom: 80px; }
+
+/* 화면 숨김 */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* 하단 탭 메뉴 디자인 */
+.bottom-tab {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #16213e;
+    display: flex;
+    justify-content: space-around;
+    padding: 15px 0;
+    border-top: 1px solid #0f3460;
+}
+
+.bottom-tab button {
+    background: none;
+    border: none;
+    color: #e94560;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* 타이틀 텍스트 */
+.screen-title {
+    text-align: center;
+}
+
+/* 트래킹 화면 중앙 정렬 구역 */
+.tracking-center {
+    text-align: center;
+    margin: 50px 0;
+}
+
+/* 타이머 텍스트 */
+.time-display {
+    font-size: 48px;
+    margin-bottom: 30px;
+}
+
+/* 공통 버튼 스타일 */
+.btn {
+    padding: 15px 30px;
+    border-radius: 30px;
+    border: none;
+    font-size: 18px;
+    width: 80%;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: 0.3s; /* 색상 바뀔 때 부드럽게 */
+}
+
+/* Start 버튼 색상 */
+.btn-primary {
+    background-color: #7d5fff;
+    color: white;
+}
+
+/* Stop 버튼 색상 */
+.btn-danger {
+    background-color: #e74c3c;
+    color: white;
+}
+
+/* 버튼이 잠겼을 때(disabled)의 디자인 */
+.btn:disabled {
+    background-color: #333;
+    color: #888;
+    cursor: not-allowed;
+}
+
+/* 오디오 플레이어 */
+.audio-player {
+    display: none; /* 처음엔 숨김 */
+    margin-top: 30px;
+    width: 100%;
+}
